@@ -1,6 +1,6 @@
 
 const SUPABASE_URL = "https://szcxsjuyrqbljzqxyes.supabase.co";
-const SUPABASE_KEY = "sb_publishable_OfE7GuLuuS_TCZB6j_Z9IA_M-5hkuib";
+const SUPABASE_KEY = "sb\_publishable\_OfE7GuLuuS\_TCZB6j\_Z9IA\_M-5hkuib
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -10,51 +10,32 @@ const supabaseClient = window.supabase.createClient(
 const form = document.getElementById("registerForm");
 const notice = document.getElementById("notice");
 
-if (form) {
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-    const username = form.elements["username"].value.trim();
-    const email = form.elements["email"].value.trim();
-    const password = form.elements["password"].value;
+  const username = form.elements["username"].value.trim();
+  const email = form.elements["email"].value.trim();
+  const password = form.elements["password"].value;
 
-    notice.textContent = "Creating your account...";
+  notice.textContent = "Creating your account...";
 
-    try {
-      const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { username }
-        }
-      });
-
-      if (error) throw error;
-
-      if (!data.user) {
-        throw new Error("Account could not be created.");
+  try {
+    const { error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { username }
       }
+    });
 
-      if (data.session) {
-        const { error: requestError } = await supabaseClient
-          .from("voice_requests")
-          .insert({
-            user_id: data.user.id,
-            username,
-            email,
-            status: "pending"
-          });
+    if (error) throw error;
 
-        if (requestError) throw requestError;
-      }
+    notice.textContent =
+      "Account created! Check your email to confirm. Your access request is pending approval.";
 
-      notice.textContent =
-        "Registration successful! Check your email to confirm your account.";
+    form.reset();
 
-      form.reset();
-
-    } catch (error) {
-      notice.textContent = error.message;
-    }
-  });
-}
+  } catch (error) {
+    notice.textContent = error.message;
+  }
+});
